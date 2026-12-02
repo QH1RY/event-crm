@@ -18,14 +18,14 @@ the migration list, its status and the per-user report. This is read-only and on
 ## Safe recovery method
 1. **Preserve the source first.** In the Photobooths London Microsoft 365 tenant, take a read-only export of the mailbox
    (Purview eDiscovery export or an Outlook PST export). Do not delete or modify the mailbox; keep the licence until step 5 passes.
-2. **Measure the source.** Note item counts and date range for Inbox and Sent Items (last 12 months), so the result can be checked.
+2. **Measure the source.** Note the Inbox item count and date range for the last 12 months, so the result can be checked.
 3. **Migrate with Google's Data Migration service (New) from Microsoft 365**, connected with Microsoft admin consent
-   (read-only access to the source). Scope: user `info@photoboothslondon.co.uk`, date range = last 12 months, folders Inbox and Sent Items.
+   (read-only access to the source). Scope (approved): user `info@photoboothslondon.co.uk`, date range = last 12 months, **Inbox only**, including attachments. Any wider scope (Sent Items, other folders, longer range) needs the owner's approval.
    Attachments are migrated with each message. To catch up or retry, use the service's **delta migration** on the same
    migration, which copies only items not already migrated, rather than starting a new migration. Do not run two different migration tools against the same mailbox.
 4. **Protect the CRM.** The Gmail watcher (`scripts/gmail_poll.py`) ignores any message dated before its baseline, so migrated
    history never becomes a new lead, reply or "sent" event. Historical leads, if wanted, are a separate, reviewed backfill.
-5. **Verify.** Compare Gmail counts per folder and date range with step 2, spot-check messages with attachments, and search for
+5. **Verify.** Compare the Gmail count for the migrated Inbox and date range with step 2, spot-check messages with attachments, and search for
    duplicate Message-IDs. Only then consider retiring the Microsoft mailbox.
 
 ## Decisions needed from the owner
