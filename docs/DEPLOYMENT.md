@@ -31,10 +31,11 @@ npx wrangler d1 execute event-crm-db --remote --file=migrations/0005_enquiry_eve
 Re-running either file is safe (`IF NOT EXISTS`). Alternative: open `/api/setup` once through Access (creates the same objects).
 
 ## 3. Deploy the code
-```bash
-npm ci && npm run build && npm run deploy:pages
-```
-Deploy code and migration together: the new routes need the new table.
+The Pages project is connected to GitHub: **merging this pull request into `main` deploys production automatically.**
+Merge only after steps 0–2 are done, so the new table exists before the new code goes live. Keep the PR in draft until then.
+Branch pushes create Access-protected preview deployments (for example `https://<hash>.event-crm-c8u.pages.dev`); check in
+Pages → Settings → Functions which D1 database the **Preview** environment binds. If it is the production database, the preview's
+new event routes return errors until 0005 is applied (no data is written); bind a separate preview database if you prefer.
 
 ## 4. Cloudflare configuration
 | Item | Where | Value |
@@ -63,7 +64,7 @@ Google has no drafts-only scope: `gmail.compose` can send, so Claude's draft too
 4. Run `python scripts/gmail_poll.py --state-dir ~/.hermes/gmail-state` (preview) twice: first run sets the baseline, second shows only new mail.
 
 ## 7. Rollback
-- **Code only** (preferred): redeploy the previous Pages deployment (Pages → Deployments → Rollback). Tested: the previous release runs normally on a database that has `enquiry_events` (unused).
+- **Code only** (preferred): Pages → Deployments → roll back to the previous production deployment (or revert the merge commit). Tested: the previous release runs normally on a database that has `enquiry_events` (unused).
 - **Data** (only if data is damaged): `npx wrangler d1 time-travel restore event-crm-db --bookmark=<step 1 bookmark>`, or restore the step-1 export into a new database and rebind. Tested: the pre-migration export restores with identical rows and no `enquiry_events` table.
 - Stop Hermes' scheduled job first so nothing writes during a rollback.
 
@@ -71,7 +72,7 @@ Google has no drafts-only scope: `gmail.compose` can send, so Claude's draft too
 - [ ] Step 0 shows the expected tables; 0004 status known
 - [ ] Production export taken, restored locally, counts match; time-travel bookmark noted
 - [ ] 0005 applied (and 0004 if missing)
-- [ ] Code deployed; health 200; unauthenticated 401
+- [ ] PR merged to `main` (this deploys production); health 200; unauthenticated 401
 - [ ] Two service tokens and two `ai_clients` rows created; tokens only in host secret stores
 - [ ] Hermes Gmail credential is `gmail.readonly`; Claude's is `gmail.compose`; both for `info@photoboothslondon.co.uk`
 - [ ] Release check enquiry created, duplicate refused, marked Lost
