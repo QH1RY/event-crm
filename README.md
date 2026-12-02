@@ -67,5 +67,8 @@ Never commit raw AI tokens to GitHub. Store them only in the relevant connector/
 ## Enquiries
 Pre-booking enquiry tracking (pipeline, follow-ups, controlled API under `/api/ai/enquiries`). Run `migrations/0004_enquiries.sql` after 0003 as part of the owner's deployment. See [Enquiry CRM](docs/ENQUIRY-CRM.md).
 
+## Gmail and lifecycle events
+Gmail intake (Photobooths London mailbox) and the proposal, invoice, payment and booking event ledger. See [Gmail lifecycle](docs/GMAIL-LIFECYCLE.md). Run `migrations/0005_enquiry_events.sql` after 0004.
+
 ## PA integration
 See [PA integration and activation](docs/PA-INTEGRATION.md) for version-checked task updates, Outlook setup, verification and remaining activation steps.

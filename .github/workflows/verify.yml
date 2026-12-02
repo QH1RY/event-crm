@@ -16,6 +16,8 @@ jobs:
       - run: node --test tests/*.test.mjs
       - name: Test conservative inbox enquiry parser
         run: python tests/test_enquiry_intake.py
+      - name: Test Gmail adapter and lifecycle reporter
+        run: python tests/test_gmail_lifecycle.py
       - name: Check Pages Functions bundle
         run: npx wrangler pages functions build functions --outdir=.functions-check
       - name: Test Outlook connector with mock responses

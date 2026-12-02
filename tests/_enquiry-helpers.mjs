@@ -21,7 +21,7 @@ export function loadSource(path) {
 }
 export const loadModule = path => import(loadSource(path))
 
-export const MIGRATIONS = ['0001_init.sql', '0002_ai_access.sql', '0003_concurrent_updates.sql', '0004_enquiries.sql']
+export const MIGRATIONS = ['0001_init.sql', '0002_ai_access.sql', '0003_concurrent_updates.sql', '0004_enquiries.sql', '0005_enquiry_events.sql']
 
 export function fixture(files = MIGRATIONS) {
   const sql = new DatabaseSync(':memory:')

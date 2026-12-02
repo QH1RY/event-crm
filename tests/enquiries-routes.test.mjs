@@ -110,9 +110,9 @@ test('Access middleware protects every /api/enquiries route; AI bearer does not 
     assert.equal((await (await middleware.onRequest({ request: mk(path), env: {}, next })).json()).leaked, true)
 })
 
-test('/api/setup adds enquiry tables non-destructively and matches migration 0004', async () => {
+test('/api/setup adds enquiry tables non-destructively and matches migrations 0004 and 0005', async () => {
   const fromMigrations = fixture().sql
-  const shape = s => JSON.stringify(['enquiries', 'enquiry_messages', 'enquiry_audit'].map(t => s.prepare('PRAGMA table_info(' + t + ')').all().map(c => [c.name, c.type, c.notnull, c.dflt_value, c.pk])))
+  const shape = s => JSON.stringify(['enquiries', 'enquiry_messages', 'enquiry_audit', 'enquiry_events'].map(t => s.prepare('PRAGMA table_info(' + t + ')').all().map(c => [c.name, c.type, c.notnull, c.dflt_value, c.pk])))
   const idx = s => s.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_enq%' ORDER BY name").all().map(r => r.name)
   const { db, sql } = fixture([])
   const run = async () => { const r = await setup.onRequestGet({ env: { DB: db } }); assert.equal(r.status, 200); return r.json() }
