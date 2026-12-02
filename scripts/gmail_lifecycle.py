@@ -88,7 +88,8 @@ class CRM:
         self.token = token or os.environ.get('CRM_AI_TOKEN', '')
         self.cf = {k: v for k, v in (('CF-Access-Client-Id', cf_id or os.environ.get('CF_ACCESS_CLIENT_ID')), ('CF-Access-Client-Secret', cf_secret or os.environ.get('CF_ACCESS_CLIENT_SECRET'))) if v}
         self.transport = transport or self._http; self.sleep = sleep
-        if not transport and (not self.base.startswith('https://') or not self.token): raise RuntimeError('CRM_BASE_URL (https) and CRM_AI_TOKEN must be set as host secrets.')
+        local = self.base.startswith(('http://127.0.0.1:', 'http://localhost:'))  # staging only
+        if not transport and (not (self.base.startswith('https://') or local) or not self.token): raise RuntimeError('CRM_BASE_URL (https) and CRM_AI_TOKEN must be set as host secrets.')
     def _http(self, method, url, headers, body):
         req = urllib.request.Request(url, data=body, method=method, headers=headers)
         try:

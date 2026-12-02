@@ -139,3 +139,12 @@ test('browser events route sits behind Cloudflare Access', async () => {
   assert.equal(r.status, 401) // no Access token: the handler is never reached
   assert.equal((await call(webEvents, 'onRequestGet', db, req('/api/enquiries/x/events'), 'x')).status, 404)
 })
+
+test('an intake job can look up whether a Gmail thread already belongs to an enquiry', async () => {
+  const { db } = fixture()
+  await enq.createEnquiry(db, { ...base, source_mailbox: 'Info@PhotoboothsLondon.co.uk', source_conversation_id: 'thread-known', source_message_id: 'm-1' }, hermes)
+  const find = async q => (await (await enq.listEnquiries(db, q)).json())
+  assert.equal((await find({ source_mailbox: 'info@photoboothslondon.co.uk', source_conversation_id: 'thread-known' })).total, 1)
+  assert.equal((await find({ source_mailbox: 'info@photoboothslondon.co.uk', source_conversation_id: 'thread-other' })).total, 0)
+  assert.equal((await enq.listEnquiries(db, { source_conversation_id: 'thread-known' })).status, 400)
+})

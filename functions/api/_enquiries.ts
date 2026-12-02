@@ -168,6 +168,11 @@ export async function listEnquiries(db: D1Database, query: URLSearchParams | Rec
     where.push(k + '=?'); binds.push(v)
   }
   if (get('owner')) { where.push('owner=? COLLATE NOCASE'); binds.push(get('owner')) }
+  // Exact source lookup, so an intake job can tell whether a Gmail thread already belongs to an enquiry.
+  if (get('source_conversation_id')) {
+    if (!get('source_mailbox')) return json({ error: 'source_conversation_id needs source_mailbox' }, 400)
+    where.push('source_mailbox=? AND source_conversation_id=?'); binds.push(get('source_mailbox').toLowerCase(), get('source_conversation_id'))
+  }
   const flag = (k: string) => ['1', 'true'].includes(get(k).toLowerCase())
   if (flag('overdue')) { where.push(OPEN + ' AND next_action_due < ?'); binds.push(today) }
   if (flag('due_today')) { where.push(OPEN + ' AND next_action_due = ?'); binds.push(today) }
